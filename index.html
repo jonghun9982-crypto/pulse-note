@@ -363,7 +363,8 @@ if(!ok(c))document.documentElement.classList.add('gate')})();</script>
 <p class="fbnote">의견은 Google 폼으로 받아 앱 개선에만 쓰고, 다른 곳에 공유하지 않아요.</p>
 <section class="card gcn" aria-labelledby="h-gc">
  <h2 id="h-gc">사용 통계</h2>
- <p class="meta">방문 수, 어떤 버튼을 눌렀는지, 어떤 영상을 눌렀는지(영상 번호)만 GoatCounter로 세요. 쿠키는 쓰지 않아요. 맥박·운동·수면 기록, 기본 정보, 프로필 사진은 보내지 않아요.</p>
+ <p class="meta">앱 개선을 위해 Google Analytics로 화면 방문과 버튼 사용 횟수만 세요. 이때 쿠키를 써요. 맥박 기록 내용은 보내지 않고, 광고에도 쓰지 않아요.</p>
+ <label class="gaopt" for="gaOpt"><span class="gaopt-t"><b>내 기기 분석 제외</b><small>켜 두면 이 기기의 사용 기록은 통계에서 빠져요</small></span><input type="checkbox" id="gaOpt" role="switch"></label>
 </section>
 <footer class="notice">
  <p>이 앱은 의료 서비스가 아니에요. 일반적인 건강 관리와 교육용으로만 써 주세요.</p>
@@ -396,6 +397,5 @@ if(!ok(c))document.documentElement.classList.add('gate')})();</script>
 <script src="js/data.js?v=29"></script>
 <script src="js/account.js?v=29"></script>
 <script src="js/videos.js?v=29"></script>
-<script src="js/gc.js?v=29"></script>
-<script data-goatcounter="https://jonghun-apps.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js"></script>
+<script src="js/ga.js?v=29"></script>
 </body></html>

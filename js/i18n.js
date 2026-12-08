@@ -198,7 +198,8 @@ fb:['앱 의견 보내기','Send feedback'],fbSub:['불편한 점이나 아이�
 fbPrep:['의견 폼을 준비하고 있어요','The feedback form is coming soon'],fbPrep2:['의견 폼을 준비하고 있어요. 조금만 기다려 주세요.','The feedback form is coming soon. Please check back later.'],
 fbNote:['의견은 Google 폼으로 받아 앱 개선에만 쓰고, 다른 곳에 공유하지 않아요.','Feedback is collected with Google Forms, used only to improve the app, and never shared.'],
 gcH:['사용 통계','Usage stats'],
-gcNote:['방문 수, 어떤 버튼을 눌렀는지, 어떤 영상을 눌렀는지(영상 번호)만 GoatCounter로 세요. 쿠키는 쓰지 않아요. 맥박·운동·수면 기록, 기본 정보, 프로필 사진은 보내지 않아요.','GoatCounter counts only visits, which buttons were tapped (including the language button) and which videos were tapped (video ID). No cookies. Pulse, exercise and sleep records, basic info and your profile photo are never sent.'],
+gcNote:['앱 개선을 위해 Google Analytics로 화면 방문과 버튼 사용 횟수만 세요. 이때 쿠키를 써요. 맥박 기록 내용은 보내지 않고, 광고에도 쓰지 않아요.','We use Google Analytics to count screen visits and button taps to improve the app. It uses cookies. Your pulse records are never sent, and nothing is used for ads.'],
+gaOpt:['내 기기 분석 제외','Exclude this device from analytics'],gaOptSub:['켜 두면 이 기기의 사용 기록은 통계에서 빠져요','This device\u2019s usage won\u2019t be counted.'],
 foot1:['이 앱은 의료 서비스가 아니에요. 일반적인 건강 관리와 교육용으로만 써 주세요.','This app doesn\u2019t give medical advice. Use it for general wellness and education only.'],
 foot2:['기록은 먼저 이 기기에 저장돼요. Google로 로그인하면 맥박·운동·수면 기록이 내 계정 공간에만 백업되고, 다른 곳에 공유되지 않아요.','Records are saved on this device first. If you sign in with Google, pulse, exercise and sleep records are backed up only to your own account space and never shared.']
 };

@@ -231,6 +231,7 @@ html.gate .wrap,html.gate .tabbar{display:none}
 .setem{margin:2px 0 6px}
 .dm h2{margin-bottom:4px}
 .gcn{margin-top:14px}.gcn h2{margin-bottom:4px}
+.gaopt{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--border);margin-top:14px;padding-top:12px;min-height:48px}.gaopt-t{display:flex;flex-direction:column;gap:2px}.gaopt b{font-size:15px}.gaopt small{font-size:12px;color:var(--sub);line-height:1.45}.gaopt input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--track);position:relative;margin:0;border:0;transition:background .2s}.gaopt input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.gaopt input:checked{background:var(--accent)}.gaopt input:checked::after{transform:translateX(20px)}.gaopt input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .signout.tologin{color:var(--accent)}
 /* 건강 영상 탭 */
 .cprn{border-color:var(--accent)}.cprt{font-size:17px;font-weight:700;margin:0 0 12px;color:var(--text);word-break:keep-all}
