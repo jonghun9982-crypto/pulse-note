@@ -4,10 +4,11 @@
      formUrl : 의견 Google 폼 주소 (예: 'https://forms.gle/...') (null이면 '의견 폼을 준비하고 있어요')
    동기화 범위: 맥박·운동·수면 기록만 (hc.pulse.v1 / hc.exercise.v1 / hc.sleep.v1).
    기본 정보(hc.profile.v1)·프로필 사진(hc.avatar.v1)·화면 설정(hc.ui.v1)·로그인 선택(hc.login.v1)은 이 기기에만 남아요.
-   클라우드: Firestore users/{uid}/items/{종류_id} = {k, id, d(JSON 문자열), updatedAt} */
+   클라우드: Firestore users/{uid}/apps/pulse-note/items/{종류_id} = {k, id, d(JSON 문자열), updatedAt} */
 (()=>{'use strict';
 const CONFIG={
- firebase:null,
+ /* 공개용 웹 설정 (비밀 아님 · 도메인 제한 + 본인 전용 규칙으로 보호) — My Sleep과 같은 Firebase 프로젝트 */
+ firebase:{apiKey:"AIzaSyB2H5OB3Dv3qCD2n51qAIm4s6Cun91ihAc",authDomain:"my-sleep-sync-8340c.firebaseapp.com",projectId:"my-sleep-sync-8340c",storageBucket:"my-sleep-sync-8340c.firebasestorage.app",messagingSenderId:"470618915839",appId:"1:470618915839:web:f6033f4c442f4f171d5dca"},
  formUrl:null,
  sdk:'https://www.gstatic.com/firebasejs/10.12.5/'
 };
@@ -60,7 +61,7 @@ async function load(){if(F||!configured())return;const [a,au,fs]=await Promise.a
  F={a,au,fs};const app=a.initializeApp(CONFIG.firebase);auth=au.getAuth(app);db=fs.getFirestore(app);
  au.getRedirectResult(auth).catch(e=>{err=e.code||'auth';render()});
  au.onAuthStateChanged(auth,u=>{const was=!!user;user=u;err='';if(u)choose('google');render();if(u&&!was)merge();if(!u){if(unsub){unsub();unsub=null}known=new Map()}})}
-const col=()=>F.fs.collection(db,'users',user.uid,'items');
+const col=()=>F.fs.collection(db,'users',user.uid,'apps','pulse-note','items'); // 앱별 칸: users/{uid}/apps/pulse-note/items
 function login(){if(!configured()){toast(t('soon'));const m=t('lgPrep');$('acctMsg').textContent=m;$('lgMsg').textContent=m;return}
  if(!online){toast(t('offline'));return}
  if(!F){toast(t('wait'));load().then(render).catch(()=>{err='load';render()});return}
