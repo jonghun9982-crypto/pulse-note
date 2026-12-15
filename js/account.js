@@ -7,8 +7,8 @@
    클라우드: Firestore users/{uid}/apps/pulse-note/items/{종류_id} = {k, id, d(JSON 문자열), updatedAt} */
 (()=>{'use strict';
 const CONFIG={
- /* 공개용 웹 설정 (비밀 아님 · 도메인 제한 + 본인 전용 규칙으로 보호) — My Sleep과 같은 Firebase 프로젝트 */
- firebase:{apiKey:"AIzaSyB2H5OB3Dv3qCD2n51qAIm4s6Cun91ihAc",authDomain:"my-sleep-sync-8340c.firebaseapp.com",projectId:"my-sleep-sync-8340c",storageBucket:"my-sleep-sync-8340c.firebasestorage.app",messagingSenderId:"470618915839",appId:"1:470618915839:web:f6033f4c442f4f171d5dca"},
+ /* 공개용 웹 설정 (비밀 아님 · 도메인 제한 + 본인 전용 규칙으로 보호) — 맥박 노트 전용 프로젝트 */
+ firebase:{apiKey:"AIzaSyBemR6gHZu0R8Nhn37tYn8i3RvfS6MVKF8",authDomain:"pulse-note-app.firebaseapp.com",projectId:"pulse-note-app",storageBucket:"pulse-note-app.firebasestorage.app",messagingSenderId:"928981813871",appId:"1:928981813871:web:7b7faccf3166b9415f5b9a"},
  formUrl:null,
  sdk:'https://www.gstatic.com/firebasejs/10.12.5/'
 };
