@@ -27,7 +27,7 @@ function render(){const p=get('hc.profile.v1')||{},b=isFinite(p.age)&&p.age!=nul
  else m.innerHTML=`<span class="dotk"></span>`+t('rMine',{v:a.v,l:a.lab})+(fixed?`<br><span class="sub">${t('rSame',{v:rows[b][1],s:sx,a:AB(rows[b][0])})}</span>`:'');
  $('rKr').textContent=t('rKr',{s:sx,sl:sx.toLowerCase(),k:KR[sex]})}
 $('rSex').querySelectorAll('button').forEach(x=>x.onclick=()=>{sex=x.dataset.v;render()});
-render();addEventListener('storage',render);addEventListener('hc:lang',render);
+render();addEventListener('storage',render);addEventListener('hc:synced',render);addEventListener('hc:lang',render);
 const r=$('recent');r&&new MutationObserver(render).observe(r,{childList:true});
 const pf=$('pfSave');pf&&pf.addEventListener('click',()=>setTimeout(render,0));
 })();

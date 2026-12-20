@@ -11,7 +11,7 @@ const hm=m=>I18.F.hm(m);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wk=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-6).getTime()};
 const prof=()=>{try{return JSON.parse(localStorage.getItem('hc.profile.v1'))||{}}catch(e){return{}}};
-function delBtn(label,fn){const b=document.createElement('button');b.className='tbtn del';b.textContent=t('del');b.setAttribute('aria-label',t('delLbl',{x:label}));b.onclick=()=>{if(confirm(t('delConfirm')))fn()};return b}
+function delBtn(label,fn){const b=document.createElement('button');b.className='tbtn del';b.textContent=t('del');b.setAttribute('aria-label',t('delLbl',{x:label}));b.onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;if(confirm(t('delConfirm')))fn()};return b}
 const P=(v,max)=>(Math.min(max,Math.max(0,v))/max*100).toFixed(2)+'%';
 
 /* ---- routines ---- */
@@ -31,7 +31,7 @@ function sheetText(){if(!cur)return;$('sTitle').textContent=t('rTitle',{n:cur.mi
 function close(){stopT();$('sheet').classList.add('hide')}
 $('goBtn').onclick=()=>{if(running){stopT();clock();return}if(left<=0)left=cur.min*60;running=true;$('goBtn').textContent=t('pause');vib(60);clock();
  rIv=setInterval(()=>{left--;clock();if(left<=0){stopT();vib([80,80,80]);$('goBtn').textContent=t('restart')}},1000)};
-$('doneBtn').onclick=()=>{const a=load(EK);a.push({id:uid(),ts:Date.now(),routine:cur.id,min:cur.min});save(EK,a);$('savedMsg').classList.remove('hide');$('doneBtn').disabled=true;stopT();exRender()};
+$('doneBtn').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;const a=load(EK);a.push({id:uid(),ts:Date.now(),routine:cur.id,min:cur.min});save(EK,a);$('savedMsg').classList.remove('hide');$('doneBtn').disabled=true;stopT();exRender()};
 $('closeBtn').onclick=close;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').classList.contains('hide'))close()});
 
@@ -65,10 +65,10 @@ const qsync=[];document.querySelectorAll('.qchips').forEach(q=>{const inp=$(q.da
 ['sDate','cDate'].forEach(id=>{$(id).value=today();$(id).max=today()});
 function addEx(rec,msg,ids){const a=load(EK);a.push(Object.assign({id:uid()},rec));save(EK,a);ids.forEach(id=>{$(id).value=''});
  document.querySelectorAll('.qchips button').forEach(b=>b.setAttribute('aria-pressed','false'));$(msg).textContent=t('exSaved');vib(40);exRender()}
-$('sSave').onclick=()=>{const name=$('sName').value.trim(),sets=n0($('sSets').value),reps=n0($('sReps').value),kg=n0($('sKg').value);
+$('sSave').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;const name=$('sName').value.trim(),sets=n0($('sSets').value),reps=n0($('sReps').value),kg=n0($('sKg').value);
  if(!name||!sets||!reps){$('sMsg').textContent=t('sNeed');return}
  const r={type:'strength',ts:dts($('sDate').value),name,sets:Math.round(sets),reps:Math.round(reps)};if(kg)r.kg=kg;addEx(r,'sMsg',['sName','sSets','sReps','sKg'])};
-$('cSave').onclick=()=>{const name=$('cName').value.trim(),min=n0($('cMin').value),km=n0($('cKm').value);
+$('cSave').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;const name=$('cName').value.trim(),min=n0($('cMin').value),km=n0($('cKm').value);
  if(!name||!min){$('cMsg').textContent=t('cNeed');return}
  const r={type:'cardio',ts:dts($('cDate').value),name,min:Math.round(min)};if(km)r.km=km;addEx(r,'cMsg',['cName','cMin','cKm'])};
 exRender();
@@ -99,13 +99,13 @@ function slRender(){const a=load(SK).filter(r=>r&&isFinite(r.start)).sort((x,y)=
   li.appendChild(delBtn(t('slLog',{d:fmt(r.start)}),()=>{save(SK,load(SK).filter(x=>x.id!==r.id));slRender()}));ul.appendChild(li)});
  window.hcSleep&&window.hcSleep(!!op);
  slCard(a);try{dispatchEvent(new Event('hc:sleep'))}catch(e){}clearInterval(tick);if(op)tick=setInterval(slRender,60000)}
-$('slToggle').onclick=()=>{const a=load(SK),op=a.find(r=>!r.end),now=Date.now();
+$('slToggle').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;const a=load(SK),op=a.find(r=>!r.end),now=Date.now();
  if(op)op.end=Math.max(now,op.start);else a.push({id:uid(),start:now,end:null});save(SK,a);slRender()};
 /* 수동 수면 기록 (v25): 버튼과 같은 형태 {id,start,end} */
 (()=>{const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
  const def=()=>{const d=new Date();d.setDate(d.getDate()-1);$('slaDate').value=ymd(d);$('slaBed').value='23:00';$('slaWake').value='07:00'};def();
  let last=null;const msg=(x,u)=>{$('slaTxt').textContent=x;$('slaUndo').classList.toggle('hide',!u);$('slaMsg').classList.toggle('hide',!x)};
- $('slaSave').onclick=()=>{const dv=$('slaDate').value,b=$('slaBed').value,w=$('slaWake').value;
+ $('slaSave').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;const dv=$('slaDate').value,b=$('slaBed').value,w=$('slaWake').value;
   if(!dv||!b||!w){msg(t('slaNeed'));return}
   const [Y,M,D]=dv.split('-').map(Number),[bh,bm]=b.split(':').map(Number),[wh,wm]=w.split(':').map(Number);
   const st=new Date(Y,M-1,D,bh,bm).getTime();let en=new Date(Y,M-1,D,wh,wm).getTime();
@@ -115,10 +115,10 @@ $('slToggle').onclick=()=>{const a=load(SK),op=a.find(r=>!r.end),now=Date.now();
   const a=load(SK);if(a.some(r=>r&&isFinite(r.start)&&st<(r.end||Date.now())&&en>r.start)){msg(t('slaOver'));return}
   const r={id:uid(),start:st,end:en};a.push(r);save(SK,a);last=r.id;slRender();
   msg(t('slaDone',{v:dur(en-st)}),1);$('slaCard').open=false;def()};
- $('slaUndo').onclick=()=>{if(last){save(SK,load(SK).filter(x=>x.id!==last));last=null;slRender();msg(t('slaUndone'))}};
+ $('slaUndo').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;if(last){save(SK,load(SK).filter(x=>x.id!==last));last=null;slRender();msg(t('slaUndone'))}};
  addEventListener('hc:lang',()=>msg(''))})();
 slRender();
-const all=()=>{exRender();slRender()};addEventListener('storage',all);
+const all=()=>{exRender();slRender()};addEventListener('storage',all);addEventListener('hc:synced',all);
 addEventListener('hc:lang',()=>{chips();all();qsync.forEach(f=>f());if(!$('sheet').classList.contains('hide'))sheetText();['sMsg','cMsg'].forEach(id=>{$(id).textContent=''})});
 const pf=$('pfSave');pf&&pf.addEventListener('click',()=>setTimeout(all,0));
 })();

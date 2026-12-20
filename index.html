@@ -14,19 +14,19 @@
 <script>/* 화면 테마: 페인트 전에 html[data-theme] 적용 (hc.ui.v1.theme: auto|light|dark) */
 (function(){var d=document.documentElement,p='auto',sl=false,ov=false;try{var u=JSON.parse(localStorage.getItem('hc.ui.v1'));if(u&&/^(light|dark)$/.test(u.theme))p=u.theme}catch(e){}
 /* 자는 중(hc.sleep.v1에 end 없는 기록)이면 다크 강제 — 저장된 선택은 그대로, 헤더 버튼을 누르면 해제 */
-try{var sa=JSON.parse(localStorage.getItem('hc.sleep.v1'));if(Array.isArray(sa))for(var i=0;i<sa.length;i++)if(sa[i]&&isFinite(sa[i].start)&&!sa[i].end)sl=ov=true}catch(e){}
+try{if(localStorage.getItem('pulsenote.cache.uid')){var sa=JSON.parse(localStorage.getItem('hc.sleep.v1'));if(Array.isArray(sa))for(var i=0;i<sa.length;i++)if(sa[i]&&isFinite(sa[i].start)&&!sa[i].end)sl=ov=true}}catch(e){}
 var m=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
 window.hcTheme=function(pref){if(pref){p=pref;ov=false}var t=ov?'dark':p==='auto'?(m&&m.matches?'light':'dark'):p;d.setAttribute('data-theme',t);d.setAttribute('data-theme-pref',p);d.style.colorScheme=t;
  var tc=document.querySelectorAll('meta[name=theme-color]');for(var i=0;i<tc.length;i++){tc[i].removeAttribute('media');tc[i].setAttribute('content',t==='light'?'#e9eef0':'#0f1417')}return t};
 window.hcSleep=function(on){on=!!on;if(on===sl)return;sl=ov=on;window.hcTheme()};
 window.hcTheme();if(m){var f=function(){if(p==='auto'&&!ov)window.hcTheme()};m.addEventListener?m.addEventListener('change',f):m.addListener&&m.addListener(f)}})();</script>
-<script src="js/i18n.js?v=29"></script>
-<link rel="stylesheet" href="css/app.css?v=29">
+<script src="js/i18n.js?v=32"></script>
+<link rel="stylesheet" href="css/app.css?v=32">
 </head><body>
 <script>/* 첫 화면: 로그인 선택 전이면 로그인 화면 (hc.login.v1)
    유효 세션: mode가 guest|google 이고 b(빌드)가 현재와 같을 때만 스킵.
    file:// 는 이전 Downloads 테스트 leftover localStorage를 무시하고 sessionStorage만 본다. */
-(function(){var B=29;window.__HC_BUILD=B;function ok(c){return!!(c&&(c.mode==='guest'||c.mode==='google')&&c.b===B)}
+(function(){var B=32;window.__HC_BUILD=B;function ok(c){return!!(c&&(c.mode==='guest'||c.mode==='google')&&c.b===B)}
 var c=null;try{if(location.protocol==='file:')c=JSON.parse(sessionStorage.getItem('hc.login.sess')||'null');
 else c=JSON.parse(localStorage.getItem('hc.login.v1')||'null')}catch(e){}
 if(!ok(c))document.documentElement.classList.add('gate')})();</script>
@@ -36,12 +36,20 @@ if(!ok(c))document.documentElement.classList.add('gate')})();</script>
   <h1 id="lgTitle">맥박 노트</h1>
   <p class="lgsub">맥박·운동·수면을 기록해요.</p>
   <button type="button" class="gsi" id="lgGsi" data-gc="login-screen-google"><svg class="gmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google로 로그인</span><span class="soon hide">준비 중이에요</span></button>
-  <button type="button" class="guest" id="lgGuest" data-gc="login-guest">로그인 없이 시작하기</button>
+  <button type="button" class="guest" id="lgGuest" data-gc="login-guest">로그인 없이 둘러보기</button>
   <p class="meta lgmsg" id="lgMsg" aria-live="polite"></p>
-  <p class="lgnote">로그인하지 않아도 모든 기능을 쓸 수 있어요. 기록은 이 기기에 저장돼요.</p>
+  <p class="lgnote">로그인 없이 빈 화면과 예시 데이터로 둘러볼 수 있어요. 기록과 저장은 Google 로그인 후 이용할 수 있어요.</p>
  </div>
 </div>
 <main class="wrap">
+<div class="pn-banner hide" id="pnGuestBanner" role="region" aria-label="둘러보기 안내">
+ <div class="pn-btx"><b id="pnGuestText">로그인 없이 둘러보는 중</b><small id="pnGuestSub">기록·저장은 로그인 후 이용할 수 있어요</small></div>
+ <div class="pn-bact"><button type="button" class="pn-chip" id="pnSampleToggle" data-gc="guest-sample-toggle">예시 데이터 보기</button><button type="button" class="pn-chip pri" id="pnBannerLogin" data-gc="guest-banner-login">로그인</button></div>
+</div>
+<div class="pn-banner warn hide" id="pnPendingBanner" role="status" aria-live="polite">
+ <div class="pn-btx"><b id="pnPendingText">⚠ 연결 후 불러올게요</b><small id="pnPendingSub">클라우드 기록을 불러온 뒤 편집할 수 있어요</small></div>
+ <div class="pn-bact"><button type="button" class="pn-chip" id="pnPendingRetry">다시 시도</button></div>
+</div>
 <div class="hbtns"><button type="button" class="thbtn lgbtn" id="lgBtn" data-gc="lang-toggle" aria-label="언어 바꾸기"><span class="on">KO</span><i aria-hidden="true">/</i><span>EN</span></button><button type="button" class="thbtn" id="thBtn" data-gc="theme-toggle" aria-label="화면 테마 바꾸기"><span id="thIco" aria-hidden="true"></span><span id="thLbl">자동</span></button></div>
 <div id="tabMe" class="hide" role="tabpanel" aria-labelledby="tb-profile">
 <header><h1>프로필</h1></header>
@@ -82,6 +90,7 @@ if(!ok(c))document.documentElement.classList.add('gate')})();</script>
   <div class="meta" id="date"></div>
  </div>
  <p class="empty hide" id="pEmpty">아직 기록이 없어요. 15초만 세어 볼까요?</p>
+ <button type="button" class="obtn sample-cta hide" id="pEmptySampleBtn" data-gc="pulse-empty-sample">예시 데이터 보기</button>
  <div class="timer hide" id="pTimer">
   <div class="ring" role="timer" aria-live="off" aria-label="남은 시간">
    <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="70" stroke="var(--track)" stroke-width="10" fill="none"/>
@@ -333,12 +342,21 @@ if(!ok(c))document.documentElement.classList.add('gate')})();</script>
  <p class="em setem" id="setEm">로그인하지 않았어요</p>
  <p class="subt" id="acctSub">로그인하면 휴대폰을 바꿔도 기록을 이어서 볼 수 있어요.</p>
  <button type="button" class="gsi" id="gsiBtn" data-gc="login"><svg class="gmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google로 로그인</span><span class="soon hide">준비 중이에요</span></button>
- <div class="acct-act hide" id="acctAct"><button type="button" class="pbtn" id="syncNow" data-gc="sync-now">지금 동기화</button></div>
+ <div class="acct-act hide" id="acctAct"><button type="button" class="pbtn" id="syncNow" data-gc="sync-now">지금 동기화</button><button type="button" class="obtn pullbtn" id="pullCloudBtn" data-gc="pull-cloud">클라우드에서 다시 받기</button></div>
  <p class="meta" id="acctMsg" aria-live="polite"></p>
- <p class="snote">맥박·운동·수면 기록만 동기화돼요. 기본 정보(나이·성별·키·몸무게), 프로필 사진, 화면 설정은 이 기기에만 남아요. 로그인하지 않아도 모든 기능을 쓸 수 있어요.</p>
+ <p class="snote">Google 로그인 후 맥박·운동·수면 기록이 내 계정에 자동 동기화돼요. 기본 정보·프로필 사진·화면 설정은 이 기기에만 남아요.</p>
  <button type="button" class="signout hide" id="signOutBtn" data-gc="sign-out">로그아웃</button>
-<button type="button" class="signout tologin hide" id="toLoginBtn" data-gc="to-login">로그인 화면으로 돌아가기</button>
- <p class="outnote hide" id="signOutNote">로그아웃해도 이 기기의 기록은 지워지지 않아요.</p>
+ <button type="button" class="signout tologin hide" id="toLoginBtn" data-gc="to-login">로그인 화면으로 돌아가기</button>
+ <p class="outnote hide" id="signOutNote">로그아웃하면 이 기기의 동기화 캐시가 비워지고 로그인 화면으로 돌아가요.</p>
+</section>
+<section class="card legacy hide" id="legacyCard" aria-labelledby="h-legacy">
+ <h2 id="h-legacy">예전 기기 기록 보관본</h2>
+ <p class="meta" id="legacyDesc">로그인 전 이 기기에 남아 있던 기록을 클라우드와 섞이지 않게 따로 보관했어요.</p>
+ <div class="btns2">
+  <button type="button" class="obtn" id="legacyExpBtn" data-gc="legacy-export">파일로 내보내기</button>
+  <button type="button" class="obtn danger" id="legacyDelBtn" data-gc="legacy-delete">보관본 지우기</button>
+ </div>
+ <p class="meta" id="legacyMsg" aria-live="polite"></p>
 </section>
 <section class="card dm" aria-labelledby="h-dm">
  <h2 id="h-dm">데이터 내보내기·불러오기</h2>
@@ -387,15 +405,27 @@ if(!ok(c))document.documentElement.classList.add('gate')})();</script>
  </div>
 </div>
 
+<div class="sheet hide" id="pnAuthModal" role="dialog" aria-modal="true" aria-labelledby="pnAuthTitle">
+ <div class="card sheet-card auth-card">
+  <h2 id="pnAuthTitle">로그인이 필요해요</h2>
+  <p class="meta" id="pnAuthBody">기록·수정·삭제·내보내기는 Google 로그인 후 이용할 수 있어요.</p>
+  <div class="auth-btns">
+   <button type="button" class="pbtn" id="pnAuthGo" data-gc="modal-login">Google로 로그인</button>
+   <button type="button" class="obtn" id="pnAuthClose">닫기</button>
+  </div>
+ </div>
+</div>
+
 <script>hcI18n.init()</script>
-<script src="js/app.js?v=29"></script>
-<script src="js/profile.js?v=29"></script>
-<script src="js/es.js?v=29"></script>
-<script src="js/charts.js?v=29"></script>
-<script src="js/ui.js?v=29"></script>
-<script src="js/ref.js?v=29"></script>
-<script src="js/data.js?v=29"></script>
-<script src="js/account.js?v=31"></script>
+<script src="js/pn-gate.js?v=32"></script>
+<script src="js/app.js?v=32"></script>
+<script src="js/profile.js?v=32"></script>
+<script src="js/es.js?v=32"></script>
+<script src="js/charts.js?v=32"></script>
+<script src="js/ui.js?v=32"></script>
+<script src="js/ref.js?v=32"></script>
+<script src="js/data.js?v=32"></script>
+<script src="js/account.js?v=32"></script>
 <script src="js/videos.js?v=29"></script>
 <script src="js/ga.js?v=29"></script>
 </body></html>

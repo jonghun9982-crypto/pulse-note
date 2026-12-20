@@ -28,6 +28,6 @@ function sl(){const a=load('hc.sleep.v1').filter(r=>r&&r.end&&r.end>r.start),D=d
  bars($('slWeek'),D,v=>(v/60).toFixed(1),v=>v?I18.F.hm(v):t('noRec'))}
 function all(){try{ex()}catch(e){}try{sl()}catch(e){}}
 all();window.hcCharts=all;
-addEventListener('storage',all);addEventListener('hc:lang',all);addEventListener('hc:exercise',all);addEventListener('hc:sleep',all);
+addEventListener('storage',all);addEventListener('hc:synced',all);addEventListener('hc:lang',all);addEventListener('hc:exercise',all);addEventListener('hc:sleep',all);
 ['exList','slList'].forEach(id=>{const n=$(id);n&&new MutationObserver(all).observe(n,{childList:true})});
 })();

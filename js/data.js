@@ -22,11 +22,11 @@ function build(){const data={};KEYS.forEach(k=>{const s=localStorage.getItem(k);
 const count=d=>ARR.reduce((t,k)=>t+(Array.isArray(d[k])?d[k].length:0),0);
 const canFile=()=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['{}'],'t.json',{type:'application/json'})]}))}catch(e){return false}};
 async function share(b){const f=new File([b.blob],b.name,{type:'application/json'});await navigator.share({files:[f],title:b.name});msg(t('shareMsg'))}
-$('expBtn').onclick=async()=>{const b=build();window.hcLastExport=b.text;
+$('expBtn').onclick=async()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;const b=build();window.hcLastExport=b.text;
  try{const a=document.createElement('a');if(!('download' in a))throw 0;const u=URL.createObjectURL(b.blob);a.href=u;a.download=b.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
   msg(t('expOk',{f:b.name,n:count(JSON.parse(b.text).data)}))}
  catch(e){if(canFile()){try{await share(b)}catch(er){if(er&&er.name!=='AbortError')msg(t('expFail'))}}else msg(t('expNo'))}};
-if(canFile()){$('shareBtn').classList.remove('hide');$('shareBtn').onclick=async()=>{try{await share(build())}catch(e){if(e&&e.name!=='AbortError')msg(t('shareFail'))}}}
+if(canFile()){$('shareBtn').classList.remove('hide');$('shareBtn').onclick=async()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;try{await share(build())}catch(e){if(e&&e.name!=='AbortError')msg(t('shareFail'))}}}
 /* ---- 불러오기 ---- */
 function validate(j){const d=j&&typeof j==='object'&&j.data&&typeof j.data==='object'?j.data:j;
  if(!d||typeof d!=='object'||Array.isArray(d))throw 0;const out={};let any=false;
@@ -35,8 +35,8 @@ function validate(j){const d=j&&typeof j==='object'&&j.data&&typeof j.data==='ob
   else if(k==='hc.avatar.v1'&&v!==null&&!(v&&typeof v==='object'&&typeof v.dataUrl==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v.dataUrl)))throw 0;
   else if(v!==null&&(typeof v!=='object'||Array.isArray(v)))throw 0;out[k]=v;any=true}
  if(!any)throw 0;return out}
-$('impBtn').onclick=()=>{$('impFile').value='';$('impFile').click()};
-$('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;let d;
+$('impBtn').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;$('impFile').value='';$('impFile').click()};
+$('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;if(window.pnGate&&!window.pnGate.requireAuth())return;let d;
  try{d=validate(JSON.parse((await f.text()).replace(/^\ufeff/,'')))}catch(e){msg(t('impBad'));return}
  const n=k=>Array.isArray(d[k])?d[k].length:0;
  if(!confirm(t('impAsk',{p:n('hc.pulse.v1'),e:n('hc.exercise.v1'),s:n('hc.sleep.v1'),x:(d['hc.profile.v1']?t('impPf'):'')+(d['hc.avatar.v1']?t('impAv'):'')}))){msg(t('impCancel'));return}
@@ -63,8 +63,8 @@ function msMerge(list){let cur=[];try{cur=JSON.parse(localStorage.getItem('hc.sl
   if(dup){skip++;continue}const n={id:'ms-'+r.start.toString(36)+'-'+Math.random().toString(36).slice(2,6),start:r.start,end:r.end};add.push(n);all.push(n)}
  return {cur,add,skip}}
 window.hcMySleep={parse:msParse,merge:msMerge};
-$('msImpBtn').onclick=()=>{$('msFile').value='';$('msFile').click()};
-$('msFile').onchange=async()=>{const f=$('msFile').files[0];if(!f)return;let list;
+$('msImpBtn').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;$('msFile').value='';$('msFile').click()};
+$('msFile').onchange=async()=>{const f=$('msFile').files[0];if(!f)return;if(window.pnGate&&!window.pnGate.requireAuth())return;let list;
  try{list=msParse(await f.text())}catch(e){msMsg(t('msBad'));return}
  const {cur,add,skip}=msMerge(list);
  if(!add.length){msMsg(t('msNone',{m:skip}));return}

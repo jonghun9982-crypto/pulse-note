@@ -13,6 +13,6 @@ const o=st();
 document.querySelectorAll('details.fold[data-k]').forEach(d=>{d.open=o[d.dataset.k]===true;
  d.addEventListener('toggle',()=>{const v=st();v[d.dataset.k]=d.open;try{localStorage.setItem(UK,JSON.stringify(v))}catch(e){}
   if(d.open){try{window.hcPulse&&window.hcPulse()}catch(e){}try{window.hcCharts&&window.hcCharts()}catch(e){}}hints()})});
-hints();addEventListener('storage',hints);addEventListener('hc:lang',hints);addEventListener('hc:exercise',hints);addEventListener('hc:sleep',hints);
+hints();addEventListener('storage',hints);addEventListener('hc:synced',hints);addEventListener('hc:lang',hints);addEventListener('hc:exercise',hints);addEventListener('hc:sleep',hints);
 ['recent','exList','slList'].forEach(id=>{const n=$(id);n&&new MutationObserver(hints).observe(n,{childList:true})});
 })();

@@ -23,7 +23,7 @@ function render(){const recs=load(PK).sort((a,b)=>b.ts-a.ts);
  recs.slice(0,5).forEach(r=>{const li=document.createElement('li');
   li.innerHTML=`<div><b>${r.bpm}</b> <span>${t('bpm')} · ${fmt(r.ts)}</span></div>`;
   const b=document.createElement('button');b.className='tbtn del';b.textContent=t('del');b.setAttribute('aria-label',t('delLbl',{x:t('recDel',{d:fmt(r.ts)})}));
-  b.onclick=()=>{if(confirm(t('delConfirm'))){save(PK,load(PK).filter(x=>x.id!==r.id));render();show('view')}};
+  b.onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;if(confirm(t('delConfirm'))){save(PK,load(PK).filter(x=>x.id!==r.id));render();show('view')}};
   li.appendChild(b);ul.appendChild(li)});
  const wk=$('week');wk.innerHTML='';const now=new Date();const days=[];
  for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const e=d.getTime()+864e5;
@@ -34,30 +34,31 @@ function render(){const recs=load(PK).sort((a,b)=>b.ts-a.ts);
   el.innerHTML=`<span class="v">${x.avg??''}</span><div class="bar${x.avg?'':' none'}" style="height:${x.avg?(mx===mn?60:h):2}px"></div><span>${i===6?t('today'):I18.F.wd(x.d)}</span>`;
   el.setAttribute('aria-label',t('wkAria',{d:I18.F.md(x.d),v:x.avg?t('wkAvg',{v:x.avg}):t('noRec')}));wk.appendChild(el)})}
 function draw(l){$('sec').textContent=l;$('arc').style.strokeDashoffset=439.8*(1-l/15)}
-function start(){show('timer');let l=15;$('arc').style.transition='none';draw(15);$('arc').getBoundingClientRect();$('arc').style.transition='';
+function start(){if(window.pnGate&&!window.pnGate.requireAuth())return;show('timer');let l=15;$('arc').style.transition='none';draw(15);$('arc').getBoundingClientRect();$('arc').style.transition='';
  $('tMsg').textContent=t('tMsg');vib(80);cue();clearInterval(iv);
  iv=setInterval(()=>{l--;draw(l);if(l<=0){clearInterval(iv);vib([80,80,80]);cue();$('cnt').value='';calc();show('input');setTimeout(()=>$('cnt').focus(),50)}},1000)}
 function calc(){const n=parseInt($('cnt').value,10);const ok=n>=1&&n<=60;$('saveBtn').disabled=!ok;
  $('res').textContent=ok?t('cntOk',{v:n*4}):t('cntRange')}
 $('cnt').addEventListener('input',calc);$('startBtn').onclick=start;
 $('cancelBtn').onclick=()=>{clearInterval(iv);show('view')};$('discardBtn').onclick=()=>show('view');
-$('saveBtn').onclick=()=>{const n=parseInt($('cnt').value,10);if(!(n>=1&&n<=60))return;
+$('saveBtn').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;const n=parseInt($('cnt').value,10);if(!(n>=1&&n<=60))return;
  const a=load(PK);a.push({id:uid(),ts:Date.now(),bpm:n*4});save(PK,a);render();show('view')};
 /* 수동 맥박 기록 (v27): 같은 형태 {id,ts,bpm} */
 (()=>{const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
  const def=()=>{const d=new Date();$('plaDate').value=ymd(d);$('plaTime').value=pad(d.getHours())+':'+pad(d.getMinutes());$('plaBpm').value=''};def();
  let last=null;const msg=(x,u)=>{$('plaTxt').textContent=x;$('plaUndo').classList.toggle('hide',!u);$('plaMsg').classList.toggle('hide',!x)};
- $('plaSave').onclick=()=>{const dv=$('plaDate').value,tv=$('plaTime').value,n=parseInt($('plaBpm').value,10);
+ $('plaSave').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;const dv=$('plaDate').value,tv=$('plaTime').value,n=parseInt($('plaBpm').value,10);
   if(!dv||!tv||!$('plaBpm').value){msg(t('plaNeed'));return}
   if(!(n>=30&&n<=220)){msg(t('plaRange'));return}
   const [Y,M,D]=dv.split('-').map(Number),[h,m]=tv.split(':').map(Number),ts=new Date(Y,M-1,D,h,m).getTime();
   if(ts>Date.now()+6e4){msg(t('plaFuture'));return}
   const r={id:uid(),ts,bpm:n};const a=load(PK);a.push(r);save(PK,a);last=r.id;render();show('view');
   msg(t('plaDone',{v:n}),1);$('plaCard').open=false;def()};
- $('plaUndo').onclick=()=>{if(last){save(PK,load(PK).filter(x=>x.id!==last));last=null;render();show('view');msg(t('slaUndone'))}};
+ $('plaUndo').onclick=()=>{if(window.pnGate&&!window.pnGate.requireAuth())return;if(last){save(PK,load(PK).filter(x=>x.id!==last));last=null;render();show('view');msg(t('slaUndone'))}};
  addEventListener('hc:lang',()=>msg(''))})();
 render();show('view');window.hcPulse=()=>{render();show(mode)};
 addEventListener('hc:lang',()=>{render();if(mode==='input')calc();play()});
+addEventListener('hc:synced',()=>{render();show('view')});
 
 /* ---- 2. animation ---- */
 const pB=$('pBelly'),pA=$('pArm'),LB=pB.getTotalLength(),LA=pA.getTotalLength();
